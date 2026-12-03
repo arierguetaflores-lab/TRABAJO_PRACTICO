@@ -2,48 +2,24 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <time.h>
 int main() {
-    pid_t pid;
-    int estado;
-    int tiempo;
-    printf("PROCESO PADRE\n");
-    printf("PID del padre: %d\n", getpid());
-    fflush(stdout);
-    for (int i = 1; i <= 3; i++) {
-        pid = fork();
-        if (pid < 0) {
-            perror("Error al crear proceso");
-            exit(1);
-        }
-        if (pid == 0) {
-            srand(time(NULL) ^ getpid());
-            tiempo = rand() % 3 + 1;
-            printf("\nHijo %d iniciado\n", i);
-            printf("Mi PID: %d\n", getpid());
-            printf("PID de mi padre: %d\n", getppid());
-            printf("Dormire %d segundos\n", tiempo);
-            fflush(stdout);
-
-            sleep(tiempo);
-
-            printf("Hijo %d finalizado\n", i);
-            fflush(stdout);
-
-            exit(10 + i);
-        }
+    int t1[2],t2[2],n[10]; float promedio; pid_t pid;
+    printf("Ingrese 10 numeros:\n");
+    for(int i=0;i<10;i++) scanf("%d",&n[i]);
+    if(pipe(t1)==-1 || pipe(t2)==-1){perror("pipe");return 1;}
+    pid=fork();
+    if(pid<0){perror("fork");return 1;}
+    if(pid==0){
+        close(t1[1]); close(t2[0]);
+        read(t1[0],n,sizeof(n));
+        int suma=0; for(int i=0;i<10;i++) suma+=n[i];
+        promedio=suma/10.0;
+        write(t2[1],&promedio,sizeof(promedio));
+        close(t1[0]); close(t2[1]); exit(0);
     }
-    printf("\nPADRE ESPERANDO A LOS HIJOS...\n");
-    for (int i = 1; i <= 3; i++) {
-        pid = wait(&estado);
-        if (pid > 0 && WIFEXITED(estado)) {
-
-            printf("\nOrden de finalizacion: %d\n", i);
-            printf("PID del hijo: %d\n", pid);
-            printf("Codigo de salida: %d\n",
-                   WEXITSTATUS(estado));
-        }
-    }
-    printf("\nTodos los hijos terminaron.\n");
-    return 0;
+    close(t1[0]); close(t2[1]);
+    write(t1[1],n,sizeof(n)); close(t1[1]);
+    read(t2[0],&promedio,sizeof(promedio));
+    printf("Promedio recibido: %.2f\n",promedio);
+    close(t2[0]); wait(NULL); return 0;
 }
