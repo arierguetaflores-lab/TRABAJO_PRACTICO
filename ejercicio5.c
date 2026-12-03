@@ -38,7 +38,7 @@ int main() {
     }
 
     wait(NULL);
-    
+
     pid = fork();
 
     if (pid < 0) {
@@ -51,6 +51,10 @@ int main() {
         perror("Error al ejecutar cat");
         exit(1);
     }
+
     wait(NULL);
+
+    printf("\nTodos los procesos terminaron.\n");
+
     return 0;
 }

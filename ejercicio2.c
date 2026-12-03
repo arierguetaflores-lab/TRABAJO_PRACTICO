@@ -21,5 +21,6 @@ int main() {
     write(t1[1],n,sizeof(n)); close(t1[1]);
     read(t2[0],&promedio,sizeof(promedio));
     printf("Promedio recibido: %.2f\n",promedio);
-    close(t2[0]); wait(NULL); return 0;
+    close(t2[0]); wait(NULL); 
+    return 0;
 }
