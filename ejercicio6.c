@@ -1,58 +1,66 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
+#include <pthread.h>
+
+#define TOTAL 10000000
+#define HILOS 4
+
+long double resultados[HILOS];
+
+typedef struct {
+    long inicio;
+    long fin;
+    int id;
+} Datos;
+
+void *calcularPi(void *arg) {
+    Datos *d = (Datos *)arg;
+    long double suma = 0.0;
+
+    for (long i = d->inicio; i < d->fin; i++) {
+        if (i % 2 == 0) {
+            suma += 1.0L / (2 * i + 1);
+        } else {
+            suma -= 1.0L / (2 * i + 1);
+        }
+    }
+
+    resultados[d->id] = suma;
+
+    printf("Hilo %d termino.\n", d->id + 1);
+
+    return NULL;
+}
 
 int main() {
-    pid_t pid;
+    pthread_t hilos[HILOS];
+    Datos datos[HILOS];
 
-    printf("Proceso 1\n");
-    fflush(stdout);
+    long double sumaTotal = 0.0;
+    long double pi;
 
-    pid = fork();
+    printf("CALCULO DE PI CON 4 HILOS\n");
+    printf("Serie de Leibniz\n\n");
 
-    if (pid < 0) {
-        perror("Error al crear proceso");
-        return 1;
+    for (int i = 0; i < HILOS; i++) {
+        datos[i].inicio = i * (TOTAL / HILOS);
+        datos[i].fin = (i + 1) * (TOTAL / HILOS);
+        datos[i].id = i;
+
+        pthread_create(&hilos[i], NULL, calcularPi, &datos[i]);
     }
 
-    if (pid == 0) {
-        execlp("ls", "ls", "-l", NULL);
-        perror("Error al ejecutar ls");
-        exit(1);
+    for (int i = 0; i < HILOS; i++) {
+        pthread_join(hilos[i], NULL);
     }
 
-    wait(NULL);
-
-    pid = fork();
-
-    if (pid < 0) {
-        perror("Error al crear proceso");
-        return 1;
+    for (int i = 0; i < HILOS; i++) {
+        sumaTotal += resultados[i];
     }
 
-    if (pid == 0) {
-        execlp("touch", "touch", "texto.txt", NULL);
-        perror("Error al ejecutar touch");
-        exit(1);
-    }
+    pi = 4.0L * sumaTotal;
 
-    wait(NULL);
-
-    pid = fork();
-
-    if (pid < 0) {
-        perror("Error al crear proceso");
-        return 1;
-    }
-
-    if (pid == 0) {
-        execlp("sh", "sh", "-c", "cat *.c", NULL);
-        perror("Error al ejecutar cat");
-        exit(1);
-    }
-
-    wait(NULL);
+    printf("\nValor aproximado de PI: %.15Lf\n", pi);
 
     return 0;
 }

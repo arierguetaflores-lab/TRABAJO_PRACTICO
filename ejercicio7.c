@@ -16,7 +16,6 @@ typedef struct {
     int id;
 } Datos;
 
-// Mostrar fecha por consola cada 2 segundos
 void *mostrarFecha(void *arg) {
     for (int i = 0; i < 11; i++) {
         time_t ahora = time(NULL);
@@ -34,7 +33,6 @@ void *mostrarFecha(void *arg) {
     return NULL;
 }
 
-// Escribir fecha en archivo cada 3 segundos
 void *guardarFecha(void *arg) {
     for (int i = 0; i < 8; i++) {
         time_t ahora = time(NULL);
@@ -59,7 +57,6 @@ void *guardarFecha(void *arg) {
     return NULL;
 }
 
-// Buscar numero en el arreglo
 void *buscarNumero(void *arg) {
     Datos *d = (Datos *)arg;
     int encontrado = 0;
@@ -97,7 +94,6 @@ int main() {
     printf("\nArreglo de 10 millones generado.\n");
     fflush(stdout);
 
-    // Primer proceso hijo
     pid1 = fork();
 
     if (pid1 < 0) {
@@ -121,7 +117,6 @@ int main() {
         exit(0);
     }
 
-    // Segundo proceso hijo
     pid2 = fork();
 
     if (pid2 < 0) {
@@ -157,7 +152,6 @@ int main() {
         exit(0);
     }
 
-    // Proceso padre
     printf("\nPADRE ESPERANDO A LOS DOS PROCESOS...\n");
 
     waitpid(pid1, NULL, 0);

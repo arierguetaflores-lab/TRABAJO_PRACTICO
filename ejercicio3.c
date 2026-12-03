@@ -27,6 +27,5 @@ int main(){
     }
     for(int i=0;i<HILOS;i++) pthread_join(hilos[i],NULL);
     printf("Cantidad de primos: %lld\n",primos);
-    pthread_mutex_destroy(&mutex); 
-    return 0;
+    pthread_mutex_destroy(&mutex); return 0;
 }
